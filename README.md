@@ -1,69 +1,64 @@
-# Auth Service JWT
+# 🔐 Auth Service JWT
 
-Serviço de autenticação e autorização com **Spring Security**, **JWT** e controle de acesso por roles (ADMIN / USER).
+Serviço completo de autenticação e autorização com Spring Security e JWT (JSON Web Token).
 
-## Tecnologias
+## 📋 Sobre o Projeto
+
+Microsserviço dedicado ao controle de acesso. Implementa login seguro com senha criptografada (BCrypt), geração de token JWT, refresh token e controle de rotas por perfil de usuário (ADMIN e USER).
+
+## ✨ Funcionalidades
+
+- ✅ Registro de novos usuários
+- ✅ Login com geração de JWT + Refresh Token
+- ✅ Renovação de token sem novo login (refresh token)
+- ✅ Controle de acesso por roles: `ROLE_ADMIN` e `ROLE_USER`
+- ✅ Endpoints protegidos por perfil
+- ✅ Senhas criptografadas com BCrypt
+- ✅ Listagem de usuários (apenas ADMIN)
+- ✅ Testes unitários com JUnit 5 e Mockito
+
+## 🔗 Endpoints
+
+| Método | Rota | Acesso | Descrição |
+|--------|------|--------|-----------|
+| POST | `/api/auth/register` | Público | Cadastrar novo usuário |
+| POST | `/api/auth/login` | Público | Login e obter JWT |
+| POST | `/api/auth/refresh` | Público | Renovar token |
+| GET | `/api/users` | ADMIN | Listar todos os usuários |
+| GET | `/api/users/me` | USER/ADMIN | Dados do usuário logado |
+| DELETE | `/api/users/{id}` | ADMIN | Remover usuário |
+
+## 🛠️ Tecnologias
 
 - Java 17
 - Spring Boot 3.2
-- Spring Security
-- JWT (JSON Web Token)
-- Spring Data JPA / Hibernate
+- Spring Security 6
+- JWT (JJWT library)
 - PostgreSQL
-- Maven
-- Docker / Docker Compose
-- Swagger / OpenAPI 3
+- JUnit 5 + Mockito (testes)
+- Docker & Docker Compose
+- Lombok
 
-## Funcionalidades
-
-- Registro de novos usuários com senha criptografada (BCrypt)
-- Login com geração de token JWT
-- Controle de acesso por roles: `ROLE_USER` e `ROLE_ADMIN`
-- Endpoint protegido `/api/users/me` retorna dados do usuário autenticado
-- Painel de admin exclusivo com `@PreAuthorize`
-- Tratamento centralizado de exceções (credenciais inválidas, validação, etc.)
-- Documentação com Swagger UI
-
-## Como Executar
-
-### Com Docker
+## ▶️ Como Executar
 
 ```bash
-docker-compose up --build
+docker-compose up -d
+./mvnw spring-boot:run
 ```
 
-Acesse: http://localhost:8081/swagger-ui.html
+## 🔑 Exemplo de uso
 
-## Fluxo de Uso
-
-1. **Registrar:** `POST /api/auth/register`
 ```json
-{ "name": "Patryck", "email": "patryck@email.com", "password": "123456" }
+POST /api/auth/login
+{
+  "email": "admin@email.com",
+  "password": "senha123"
+}
+
+Resposta:
+{
+  "token": "eyJhbGciOiJIUzI1NiJ9...",
+  "refreshToken": "eyJhbGciOiJIUzI1NiJ9...",
+  "type": "Bearer"
+}
 ```
-
-2. **Login:** `POST /api/auth/login`
-```json
-{ "email": "patryck@email.com", "password": "123456" }
-```
-Retorna: `{ "token": "eyJ...", "type": "Bearer", ... }`
-
-3. **Usar o token:** Header `Authorization: Bearer <token>`
-
-## Estrutura
-
-```
-src/main/java/com/patryck/auth/
-├── controller/   # AuthController, UserController
-├── service/      # AuthService, UserDetailsServiceImpl
-├── repository/   # UserRepository
-├── entity/       # User, Role
-├── dto/          # RegisterRequestDTO, LoginRequestDTO, AuthResponseDTO
-├── security/     # JwtUtil, JwtFilter, SecurityConfig
-└── exception/    # GlobalExceptionHandler
-```
-
-## Autor
-
-**Patryck Martins Langsdorff** — Desenvolvedor Java Back End Junior
-
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-patryck--martins--langsdorff-blue)](https://www.linkedin.com/in/patryck-martins-langsdorff)
